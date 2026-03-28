@@ -17,3 +17,9 @@ public record Entry(
     string Id,
     int Quantity
 );
+
+public record SalesRecord(
+    string ProductId,
+    int TotalSales,
+    string ProductName = ""
+);

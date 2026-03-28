@@ -128,7 +128,8 @@ Your assignment is to implement a solution to calculate the sizzling hot product
 ## 🔨 Assumptions
 
 1. For calculations assume today's date is 21/07/2021.
-2. Document any additional assumptions your have made in your README.
+2. For period calculations, assume the start and end dates are inclusive.
+3. Cancelled orders are credited globally from the provided input data: if an order ID appears with status cancelled, the corresponding completed order is excluded from daily and period totals regardless of when the cancellation occurred.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 

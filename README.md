@@ -17,8 +17,9 @@
     </li>
     <li><a href="#objective">Objective</a></li>
     <li><a href="#business-rules">Business Rules</a></li>
-    <li><a href="#technical-requirements">Technical Requirements</a></li>
-    <li><a href="#getting-started">Getting Started</a></li>
+    <li><a href="#how-to-run-the-code">How to Run the Code</a></li>
+    <li><a href="#how-to-run-the-unit-tests">How to Run the Unit Tests</a></li>
+    <li><a href="#note-on-tooling">Note on Tooling</a></li>
     <li><a href="#assumptions">Assumptions</a></li>
     <li><a href="#expected-outcomes">Expected Outcomes</a></li>
      <li><a href="#extra-points">Extra points</a></li>
@@ -36,7 +37,7 @@ Bunnings is launching a brand-new page on their website to allow customers to vi
 
 ## 🎯 Objective
 
-Your assignment is to implement a solution to calculate the sizzling hot products using the business rules defined below.
+Implement a solution to calculate the sizzling hot products using the business rules defined below.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -108,29 +109,67 @@ Your assignment is to implement a solution to calculate the sizzling hot product
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
-## 🔧 Technical Requirements
 
-1. Use any runtime/language of your choosing
-2. Solution should be able to accept data as json files from input folder.
+## ⚙️ How to run the code
+
+**Prequisites**: [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+
+Please use the provided scripts in terminal/PowerShell from the project `src/TheSizzlingHotProducts` to execute the code. The script will build and run the application with the required arguments to produce the expected outcomes. You can also add custom arguments as needed.
+
+### macOS / Linux
+Run `./run.sh` 
+
+### Windows (PowerShell)
+Run `./run.ps1`
+
+### Manual in terminal
+```
+dotnet build
+dotnet run -- 19/07/2021
+dotnet run -- 20/07/2021
+dotnet run -- 21/07/2021
+dotnet run -- 19/07/2021 21/07/2021
+```
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
-## ⚙️ Getting Started
+## ⚙️ How to run the unit tests
 
-1. Fork the repository.
-2. Read the brief and make sure you understand the business rules.
-3. Use the sample files in the input folder for your calculations.
-4. Commit your solution back to any publicly accessible repo in Github and share the URL back for review.
-5. Document instructions on how to install and run your solution in the README.
+**Prequisites**: [.NET 10.0 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0).
+
+Please use the provided scripts in terminal/PowerShell from the project `TheSizzlingHotProducts.Tests` to execute the unit tests. The script will build and run the unit tests and display coverage information in terminal.
+
+### macOS / Linux
+Run `./test.sh` 
+
+### Windows (PowerShell)
+Run `./test.ps1`
+
+### Manual in terminal
+```
+// Run unit tests
+dotnet test
+
+// Run unit tests with test coverage
+dotnet test /p:CollectCoverage=true
+```
 
 <p align="right">(<a href="#top">back to top</a>)</p>
+
+## 🔨 Note on Tooling
+
+AI tools were used to assist with unit test boilerplate and minor refactoring suggestions. 
+All design decisions, core business logic, and final implementations were completed and reviewed by myself.
+
 
 ## 🔨 Assumptions
 
 1. For calculations assume today's date is 21/07/2021.
 2. For period calculations, assume the start and end dates are inclusive.
 3. Cancelled orders are credited globally from the provided input data: if an order ID appears with status cancelled, the corresponding completed order is excluded from daily and period totals regardless of when the cancellation occurred.
-4. The solution is designed to support alternative strategies for calculating and selecting the top sizzling hot product.
+4. Orders contain invalid date or customer ID or product ID are treated as invalid orders and excluded from calculations.
+5. The solution is designed to support alternative strategies for sales calculation, top product selecting and data input for determining the top sizzling hot product.
+6. Date arguments are validated in `dd/MM/yyyy` format. Invalid dates and reversed ranges are treated as invalid input.
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 

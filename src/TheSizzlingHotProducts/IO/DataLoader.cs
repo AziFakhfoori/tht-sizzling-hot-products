@@ -1,5 +1,5 @@
 using System.Text.Json;
-namespace TheSizzlingHotProducts;
+namespace TheSizzlingHotProducts.IO;
 
 public static class DataLoader
 {

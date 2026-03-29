@@ -1,24 +1,28 @@
-namespace TheSizzlingHotProducts;
+using TheSizzlingHotProducts.Interfaces;
 
-public static class TopProductFinder
+namespace TheSizzlingHotProducts.Services;
+
+public class TopProductService(ISalesCalculationService salesCalculator) : ITopProductService
 {
-    public static string GetTopProductOfTheDay(string date, IEnumerable<Product> products, IEnumerable<Order> orders)
+    private readonly ISalesCalculationService _salesCalculator = salesCalculator;
+
+    public string GetTopProductOfTheDay(string date, IEnumerable<Product> products, IEnumerable<Order> orders)
     {
-        var salesRecords = SalesCalculator
+        var salesRecords = _salesCalculator
             .GetSalesForTheDay(date, orders);
         var topProduct = GetTopProductWithName(salesRecords, products);
         return topProduct;
     }
 
-    public static string GetTopProductOfThePeriod(string startDate, string endDate, IEnumerable<Product> products, IEnumerable<Order> orders)
+    public string GetTopProductOfThePeriod(string startDate, string endDate, IEnumerable<Product> products, IEnumerable<Order> orders)
     {
-        var salesRecords = SalesCalculator
+        var salesRecords = _salesCalculator
             .GetSalesForPeriod(startDate, endDate, orders);
         var topProduct = GetTopProductWithName(salesRecords, products);
         return topProduct;
     }
 
-    private static string GetTopProductWithName(IEnumerable<SalesRecord> salesRecords, IEnumerable<Product> products)
+    private string GetTopProductWithName(IEnumerable<SalesRecord> salesRecords, IEnumerable<Product> products)
     {
         var topProductId = salesRecords.Select(record => record.ProductName != null
             ? record with

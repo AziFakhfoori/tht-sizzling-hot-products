@@ -1,21 +1,23 @@
-namespace TheSizzlingHotProducts;
+using TheSizzlingHotProducts.Interfaces;
 
-public static class SalesCalculator
+namespace TheSizzlingHotProducts.Services;
+
+public class SalesCalculationService : ISalesCalculationService
 {
-    public static IEnumerable<SalesRecord> GetSalesForTheDay(string date, IEnumerable<Order> orders)
+    public IEnumerable<SalesRecord> GetSalesForTheDay(string date, IEnumerable<Order> orders)
     {
         return CalculateSales(orders, order =>
             string.Equals(order.Date, date, StringComparison.OrdinalIgnoreCase));
     }
 
-    public static IEnumerable<SalesRecord> GetSalesForPeriod(string startDate, string endDate, IEnumerable<Order> orders)
+    public IEnumerable<SalesRecord> GetSalesForPeriod(string startDate, string endDate, IEnumerable<Order> orders)
     {
         return CalculateSales(orders, order =>
             string.Compare(order.Date, startDate, StringComparison.OrdinalIgnoreCase) >= 0
             && string.Compare(order.Date, endDate, StringComparison.OrdinalIgnoreCase) <= 0);
     }
 
-    private static IEnumerable<SalesRecord> CalculateSales(IEnumerable<Order> orders,
+    private IEnumerable<SalesRecord> CalculateSales(IEnumerable<Order> orders,
     Func<Order, bool> datePredicate)
     {
         var cancelledOrders = GetCancelledOrderIds(orders);
@@ -30,14 +32,14 @@ public static class SalesCalculator
             ));
     }
 
-    private static IEnumerable<Order> GetValidOrders(IEnumerable<Order> orders, HashSet<string> cancelledOrderIds)
+    private IEnumerable<Order> GetValidOrders(IEnumerable<Order> orders, HashSet<string> cancelledOrderIds)
     {
         return orders.Where(order =>
             order.Status.Equals("Completed", StringComparison.OrdinalIgnoreCase)
             && !cancelledOrderIds.Contains(order.OrderId));
     }
 
-    private static HashSet<string> GetCancelledOrderIds(IEnumerable<Order> orders)
+    private HashSet<string> GetCancelledOrderIds(IEnumerable<Order> orders)
     {
         return orders
             .Where(order => order.Status.Equals("Cancelled", StringComparison.OrdinalIgnoreCase))
@@ -46,7 +48,7 @@ public static class SalesCalculator
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
-    private static IEnumerable<(string Date, string CustomerId, string ProductId)> GetDistinctPurchases(IEnumerable<Order> orders)
+    private IEnumerable<(string Date, string CustomerId, string ProductId)> GetDistinctPurchases(IEnumerable<Order> orders)
     {
         return orders
             .SelectMany(order => (order.Entries ?? [])

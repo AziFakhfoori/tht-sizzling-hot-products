@@ -4,7 +4,6 @@ namespace TheSizzlingHotProducts;
 
 public static class DateHelper
 {
-    private const string RangeValidationMessage = "Start date must be on or before end date.";
     public static bool TryValidateDate(string date, out string validationError)
     {
         if (!IsValidDate(date))
@@ -26,7 +25,7 @@ public static class DateHelper
 
         if (!IsStartDateBeforeOrEqual(startDate, endDate))
         {
-            validationError = RangeValidationMessage;
+            validationError = Constants.RangeValidationMessage;
             return false;
         }
 

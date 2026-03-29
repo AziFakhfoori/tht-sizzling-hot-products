@@ -8,9 +8,6 @@ public class AppRunner(
     ITopProductService topProductService
     )
 {
-    private const string FailedToLoadMessage = "Failed to load products or orders.";
-    private const string NoValidDateMessage = "Please provide valid date(s).";
-    private const string NoSalesDataMessage = "No sales data available for required date(s).";
     public void Run(string[] args)
     {
         if (!TryValidateArgs(args, out var validationError))
@@ -27,7 +24,7 @@ public class AppRunner(
 
         if (products == null || orders == null)
         {
-            Console.WriteLine(FailedToLoadMessage);
+            Console.WriteLine(Constants.FailedToLoadMessage);
             return;
         }
         var result = string.IsNullOrWhiteSpace(endDate)
@@ -42,7 +39,7 @@ public class AppRunner(
 
         if (args.Length == 0 || args.Length > 2)
         {
-            validationError = NoValidDateMessage;
+            validationError = Constants.NoValidDateMessage;
             return false;
         }
 
@@ -59,7 +56,7 @@ public class AppRunner(
 
         if (string.IsNullOrWhiteSpace(productName))
         {
-            Console.WriteLine(NoSalesDataMessage);
+            Console.WriteLine(Constants.NoSalesDataMessage);
             return;
         }
         if (string.IsNullOrWhiteSpace(endDate))

@@ -1,12 +1,20 @@
 ﻿using TheSizzlingHotProducts;
 using TheSizzlingHotProducts.IO;
+using TheSizzlingHotProducts.Services;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+var builder = Host.CreateApplicationBuilder(args);
 
 Console.WriteLine("The Sizzling Hot Products!!!");
 
-var products = DataLoader.LoadProducts(Constants.ProductsFilePath);
+builder.Services.AddSingleton<IDataLoader, JsonDataLoader>()
+	.AddSingleton<ISalesCalculationService, SalesCalculationService>()
+	.AddSingleton<ITopProductService, TopProductService>()
+	.AddSingleton<AppRunner>();
 
-var orders = DataLoader.LoadOrders(Constants.OrdersFilePath);
+var app = builder.Build();
 
-ResultOutput.PrintTopProductOfTheDay("21/07/2021", products ?? [], orders ?? []);
+var appRunner = app.Services.GetRequiredService<AppRunner>();
 
-ResultOutput.PrintTopProductOfThePeriod("19/07/2021", "21/07/2021", products ?? [], orders ?? []);
+appRunner.Run(args);

@@ -1,5 +1,3 @@
-using TheSizzlingHotProducts.Interfaces;
-
 namespace TheSizzlingHotProducts.Services;
 
 public class TopProductService(ISalesCalculationService salesCalculator) : ITopProductService

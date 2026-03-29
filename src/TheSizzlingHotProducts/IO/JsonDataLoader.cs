@@ -1,19 +1,19 @@
 using System.Text.Json;
 namespace TheSizzlingHotProducts.IO;
 
-public static class DataLoader
+public  class JsonDataLoader : IDataLoader
 {
-    public static IEnumerable<Product>? LoadProducts(string filePath)
+    public  IEnumerable<Product>? LoadProducts(string filePath)
     {
         return LoadListFromJson<Product>(filePath, "products");
     }
 
-    public static IEnumerable<Order>? LoadOrders(string filePath)
+    public  IEnumerable<Order>? LoadOrders(string filePath)
     {
         return LoadListFromJson<Order>(filePath, "orders");
     }
 
-    private static List<T>? LoadListFromJson<T>(string filePath, string itemName)
+    private  List<T>? LoadListFromJson<T>(string filePath, string itemName)
     {
         if (!File.Exists(filePath))
         {
@@ -34,7 +34,7 @@ public static class DataLoader
         }
     }
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private  readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

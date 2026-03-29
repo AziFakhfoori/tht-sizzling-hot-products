@@ -1,4 +1,4 @@
-namespace TheSizzlingHotProducts.Interfaces;
+namespace TheSizzlingHotProducts.Services;
 
 public interface ISalesCalculationService
 {

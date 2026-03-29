@@ -6,34 +6,60 @@ public class TopProductService(ISalesCalculationService salesCalculator) : ITopP
 
     public string GetTopProductOfTheDay(string date, IEnumerable<Product> products, IEnumerable<Order> orders)
     {
+        ArgumentNullException.ThrowIfNull(products,nameof(products));
+        ArgumentNullException.ThrowIfNull(orders,nameof(orders));
+
         var salesRecords = _salesCalculator
             .GetSalesForTheDay(date, orders);
-        var topProduct = GetTopProductWithName(salesRecords, products);
-        return topProduct;
+
+        return GetTopProductWithName(salesRecords, products);
     }
 
     public string GetTopProductOfThePeriod(string startDate, string endDate, IEnumerable<Product> products, IEnumerable<Order> orders)
     {
+        ArgumentNullException.ThrowIfNull(products,nameof(products));
+        ArgumentNullException.ThrowIfNull(orders,nameof(orders));
+
         var salesRecords = _salesCalculator
             .GetSalesForPeriod(startDate, endDate, orders);
-        var topProduct = GetTopProductWithName(salesRecords, products);
-        return topProduct;
+
+        return GetTopProductWithName(salesRecords, products);
     }
 
     private string GetTopProductWithName(IEnumerable<SalesRecord> salesRecords, IEnumerable<Product> products)
     {
-        var topProductId = salesRecords.Select(record => record.ProductName != null
-            ? record with
+        ArgumentNullException.ThrowIfNull(salesRecords,nameof(salesRecords));
+        ArgumentNullException.ThrowIfNull(products,nameof(products));
+
+        var productNameById = products
+            .Where(product => !string.IsNullOrWhiteSpace(product.Id)
+                && !string.IsNullOrWhiteSpace(product.Name))
+            .GroupBy(product => product.Id, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(group => group.Key, group => group.First().Name, StringComparer.OrdinalIgnoreCase);
+
+        if (!salesRecords.Any() || productNameById.Count == 0)
+        {
+            return string.Empty;
+        }
+
+        var topProductName = salesRecords
+            .Where(record => !string.IsNullOrWhiteSpace(record.ProductId))
+            .Select(record => new
             {
-                ProductName = products.FirstOrDefault(p => p.Id == record.ProductId)?.Name
-            ?? "Unknown Product"
-            } : record)
+                record.TotalSales,
+                ProductName = productNameById.GetValueOrDefault(record.ProductId)
+            })
+            .Where(record => !string.IsNullOrWhiteSpace(record.ProductName))
             .OrderByDescending(record => record.TotalSales)
-            .ThenBy(record => record.ProductName)
-            .FirstOrDefault()?.ProductId;
-        var topProduct = products.FirstOrDefault(product => product.Id == topProductId);
-        return topProduct != null
-            ? topProduct.Name
-            : string.Empty;
+            .ThenBy(record => record.ProductName, StringComparer.Ordinal)
+            .Select(record => record.ProductName)
+            .FirstOrDefault();
+
+        if (string.IsNullOrWhiteSpace(topProductName))
+        {
+            return string.Empty;
+        }
+
+        return topProductName;
     }
 }

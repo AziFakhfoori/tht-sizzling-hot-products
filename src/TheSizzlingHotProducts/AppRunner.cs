@@ -8,13 +8,17 @@ public class AppRunner(
     ITopProductService topProductService
     )
 {
+    private const string FailedToLoadMessage = "Failed to load products or orders.";
+    private const string NoValidDateMessage = "Please provide valid date(s).";
+    private const string NoSalesDataMessage = "No sales data available for required date(s).";
     public void Run(string[] args)
     {
-        if (args.Length == 0 || args.Length > 2)
+        if (!TryValidateArgs(args, out var validationError))
         {
-            Console.WriteLine("Please provide valid date(s).");
+            Console.WriteLine(validationError);
             return;
         }
+
         var startDate = args[0];
         var endDate = args.Length == 2 ? args[1] : "";
 
@@ -23,7 +27,7 @@ public class AppRunner(
 
         if (products == null || orders == null)
         {
-            Console.WriteLine("Failed to load products or orders.");
+            Console.WriteLine(FailedToLoadMessage);
             return;
         }
         var result = string.IsNullOrWhiteSpace(endDate)
@@ -33,21 +37,38 @@ public class AppRunner(
         PrintResults(startDate, endDate, result);
     }
 
+    private static bool TryValidateArgs(string[] args, out string validationError)
+    {
+
+        if (args.Length == 0 || args.Length > 2)
+        {
+            validationError = NoValidDateMessage;
+            return false;
+        }
+
+        if (args.Length == 1)
+        {
+            return DateHelper.TryValidateDate(args[0], out validationError);
+        }
+
+        return DateHelper.TryValidateDateRange(args[0], args[1], out validationError);
+    }
+
     private static void PrintResults(string startDate, string? endDate, string productName)
     {
 
         if (string.IsNullOrWhiteSpace(productName))
         {
-            Console.WriteLine("No sales data available for required date(s).");
+            Console.WriteLine(NoSalesDataMessage);
             return;
         }
         if (string.IsNullOrWhiteSpace(endDate))
         {
-            Console.WriteLine($"The sizzling hot product on {startDate} is: {productName}");
+            Console.WriteLine($"Top sizzling hot product on {startDate} is: {productName}");
         }
         else
         {
-            Console.WriteLine($"The sizzling hot product from {startDate} to {endDate} is: {productName}");
+            Console.WriteLine($"Top sizzling hot product from {startDate} to {endDate} is: {productName}");
         }
     }
 }

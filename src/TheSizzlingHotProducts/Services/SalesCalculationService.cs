@@ -4,15 +4,22 @@ public class SalesCalculationService : ISalesCalculationService
 {
     public IEnumerable<SalesRecord> GetSalesForTheDay(string date, IEnumerable<Order> orders)
     {
-        return CalculateSales(orders, order =>
-            string.Equals(order.Date, date, StringComparison.OrdinalIgnoreCase));
+        if (!DateHelper.TryValidateDate(date, out var validationError))
+        {
+            throw new ArgumentException(validationError, nameof(date));
+        }
+
+        return CalculateSales(orders, order => DateHelper.IsSameDate(order.Date, date));
     }
 
     public IEnumerable<SalesRecord> GetSalesForPeriod(string startDate, string endDate, IEnumerable<Order> orders)
     {
-        return CalculateSales(orders, order =>
-            string.Compare(order.Date, startDate, StringComparison.OrdinalIgnoreCase) >= 0
-            && string.Compare(order.Date, endDate, StringComparison.OrdinalIgnoreCase) <= 0);
+        if (!DateHelper.TryValidateDateRange(startDate, endDate, out var validationError))
+        {
+            throw new ArgumentException(validationError);
+        }
+
+        return CalculateSales(orders, order => DateHelper.IsDateInRange(order.Date, startDate, endDate));
     }
 
     private IEnumerable<SalesRecord> CalculateSales(IEnumerable<Order> orders,
@@ -49,7 +56,8 @@ public class SalesCalculationService : ISalesCalculationService
     private IEnumerable<(string Date, string CustomerId, string ProductId)> GetDistinctPurchases(IEnumerable<Order> orders)
     {
         return orders
-            .SelectMany(order => (order.Entries ?? [])
+            .Where(IsOrderEligibleForDistinctPurchase)
+            .SelectMany(order => order.Entries!
                 .Select(entry =>
                 (
                     order.Date,
@@ -57,5 +65,18 @@ public class SalesCalculationService : ISalesCalculationService
                     ProductId: entry.Id
                 )))
             .Distinct();
+    }
+
+    private static bool IsOrderEligibleForDistinctPurchase(Order order)
+    {
+        if (!DateHelper.IsValidDate(order.Date)
+            || string.IsNullOrWhiteSpace(order.CustomerId)
+            || order.Entries == null
+            || order.Entries.Count == 0)
+        {
+            return false;
+        }
+
+        return order.Entries.All(entry => entry != null && !string.IsNullOrWhiteSpace(entry.Id));
     }
 }

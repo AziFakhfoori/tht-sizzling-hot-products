@@ -6,8 +6,6 @@ using Microsoft.Extensions.Hosting;
 
 var builder = Host.CreateApplicationBuilder(args);
 
-Console.WriteLine("The Sizzling Hot Products!!!");
-
 builder.Services.AddSingleton<IDataLoader, JsonDataLoader>()
 	.AddSingleton<ISalesCalculationService, SalesCalculationService>()
 	.AddSingleton<ITopProductService, TopProductService>()

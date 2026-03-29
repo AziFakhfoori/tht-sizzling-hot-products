@@ -3,14 +3,16 @@ namespace TheSizzlingHotProducts.IO;
 
 public  class JsonDataLoader : IDataLoader
 {
+    private const string ProductsItemName = "products";
+    private const string OrdersItemName = "orders";
     public  IEnumerable<Product>? LoadProducts(string filePath)
     {
-        return LoadListFromJson<Product>(filePath, "products");
+        return LoadListFromJson<Product>(filePath, ProductsItemName);
     }
 
     public  IEnumerable<Order>? LoadOrders(string filePath)
     {
-        return LoadListFromJson<Order>(filePath, "orders");
+        return LoadListFromJson<Order>(filePath, OrdersItemName);
     }
 
     private  List<T>? LoadListFromJson<T>(string filePath, string itemName)
@@ -23,6 +25,7 @@ public  class JsonDataLoader : IDataLoader
 
         try
         {
+            // TODO: Consider using async read for large files for future improvement
             var jsonData = File.ReadAllText(filePath);
             var items = JsonSerializer.Deserialize<List<T>>(jsonData, JsonOptions);
             return items;
